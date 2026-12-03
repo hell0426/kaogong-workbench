@@ -1,0 +1,9 @@
+{
+  "id": "kaogong-workbench",
+  "name": "考公工作台",
+  "version": "0.1.0",
+  "minAppVersion": "1.7.2",
+  "description": "贴粉笔截图、写心得，点一个按钮让 DeepSeek Harness 自动识别并写入笔记库。",
+  "author": "hell",
+  "isDesktopOnly": true
+}

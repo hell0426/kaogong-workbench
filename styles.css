@@ -1,0 +1,241 @@
+/* 考公工作台样式 */
+
+.kg-root {
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.kg-wrap {
+    display: flex;
+    height: 100%;
+    gap: 0;
+}
+
+/* ---------- 左栏 ---------- */
+.kg-left {
+    flex: 0 0 46%;
+    min-width: 300px;
+    padding: 18px 20px 24px;
+    overflow-y: auto;
+    border-right: 1px solid var(--background-modifier-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kg-h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    padding-left: 9px;
+    border-left: 3px solid var(--interactive-accent);
+    line-height: 1.4;
+}
+
+.kg-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* 贴图区 */
+.kg-drop {
+    border: 2px dashed var(--background-modifier-border);
+    border-radius: 10px;
+    padding: 22px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+    background: var(--background-secondary);
+}
+
+.kg-drop:hover,
+.kg-drop.kg-hot {
+    border-color: var(--interactive-accent);
+    background: var(--background-modifier-hover);
+}
+
+.kg-drop-title {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-normal);
+}
+
+.kg-drop-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+/* 缩略图 */
+.kg-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kg-thumb {
+    position: relative;
+    width: 68px;
+}
+
+.kg-thumb-img {
+    width: 68px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-border);
+    display: block;
+}
+
+.kg-thumb-del {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 19px;
+    height: 19px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    background: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* 心得 */
+.kg-thought {
+    width: 100%;
+    min-height: 90px;
+    max-height: 220px;
+    resize: vertical;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--background-modifier-border);
+    background: var(--background-primary);
+    color: var(--text-normal);
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.kg-thought:focus {
+    outline: none;
+    border-color: var(--interactive-accent);
+}
+
+/* 按钮栏 */
+.kg-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+.kg-run {
+    font-weight: 600;
+    padding: 6px 18px;
+}
+
+.kg-run:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.kg-modelhint {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-left: auto;
+    font-family: var(--font-monospace);
+}
+
+/* 进度 */
+.kg-progress {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+    font-family: var(--font-monospace);
+    max-height: 240px;
+    overflow-y: auto;
+    color: var(--text-muted);
+}
+
+.kg-pline {
+    padding: 1px 0;
+    word-break: break-all;
+    white-space: pre-wrap;
+}
+
+.kg-p-info { color: var(--text-faint); }
+.kg-p-run  { color: var(--interactive-accent); }
+.kg-p-think { color: var(--text-faint); font-style: italic; }
+.kg-p-text { color: var(--text-normal); }
+.kg-p-ok   { color: var(--text-success, #0d9f6e); font-weight: 600; }
+.kg-p-err  { color: var(--text-error, #c0392b); font-weight: 600; }
+.kg-p-warn { color: var(--text-warning, #b7791f); }
+
+/* ---------- 右栏 ---------- */
+.kg-right {
+    flex: 1 1 auto;
+    padding: 18px 22px 24px;
+    overflow-y: auto;
+    background: var(--background-primary);
+}
+
+.kg-rhead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.kg-rhead button {
+    margin-left: auto;
+    font-size: 12px;
+    padding: 3px 10px;
+}
+
+.kg-data {
+    font-size: 13px;
+}
+
+.kg-empty {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    padding: 20px 0;
+    line-height: 1.8;
+}
+
+.kg-empty-sub {
+    color: var(--text-faint);
+    font-size: 12px;
+    margin: 6px 0 12px;
+}
+
+.kg-empty button {
+    font-size: 12.5px;
+    padding: 5px 14px;
+}
+
+.kg-setting-note {
+    margin-top: 16px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 窄屏堆叠 */
+@media (max-width: 720px) {
+    .kg-wrap { flex-direction: column; }
+    .kg-left {
+        flex: 0 0 auto;
+        border-right: none;
+        border-bottom: 1px solid var(--background-modifier-border);
+    }
+}

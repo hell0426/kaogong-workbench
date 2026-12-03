@@ -1,0 +1,12 @@
+# Obsidian 插件本地设置（含本机 dsh 路径、库内目录名），不应入库
+data.json
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
