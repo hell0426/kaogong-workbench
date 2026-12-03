@@ -171,9 +171,9 @@ class KaogongWorkbench extends Plugin {
         this.addSettingTab(new WorkbenchSettingTab(this.app, this));
     }
 
-    onunload() {
-        this.app.workspace.detachLeavesOfType(VIEW_TYPE);
-    }
+    // Deliberately no onunload: Obsidian re-initializes open leaves on plugin
+    // update, so detaching them here would lose the user's leaf placement.
+    // Everything registered in onload() is cleaned up automatically.
 
     async activateView() {
         const existing = this.app.workspace.getLeavesOfType(VIEW_TYPE);
@@ -236,7 +236,7 @@ class WorkbenchView extends ItemView {
         /* ---------- 左栏 ---------- */
         const left = wrap.createDiv({ cls: "kg-left" });
 
-        left.createEl("h2", { text: "今日记录", cls: "kg-h2" });
+        left.createDiv({ text: "今日记录", cls: "kg-h2" });
 
         // 贴图区
         const drop = left.createDiv({ cls: "kg-drop" });
@@ -266,7 +266,7 @@ class WorkbenchView extends ItemView {
         /* ---------- 右栏 ---------- */
         const right = wrap.createDiv({ cls: "kg-right" });
         const rHead = right.createDiv({ cls: "kg-rhead" });
-        rHead.createEl("h2", { text: "数据视图", cls: "kg-h2" });
+        rHead.createDiv({ text: "数据视图", cls: "kg-h2" });
         this.refreshBtn = rHead.createEl("button", { text: "刷新" });
         this.dataEl = right.createDiv({ cls: "kg-data markdown-rendered" });
 
@@ -1144,15 +1144,12 @@ class WorkbenchView extends ItemView {
         const dataPath = normalizePath(this.plugin.settings.dataNote);
         const dataFile = this.app.vault.getAbstractFileByPath(dataPath);
 
-        let before = "";
         if (dataFile instanceof TFile) {
-            before = await this.app.vault.read(dataFile);
-        }
-
-        const after = this.buildOne(before, recs);
-        if (dataFile instanceof TFile) {
-            if (after !== before) await this.app.vault.modify(dataFile, after);
+            // process() is atomic: a concurrent edit by another plugin or by the
+            // user cannot be clobbered by a read-then-modify race.
+            await this.app.vault.process(dataFile, (before) => this.buildOne(before, recs));
         } else {
+            const after = this.buildOne("", recs);
             await this.ensureFolder(dataPath.slice(0, dataPath.lastIndexOf("/")));
             await this.app.vault.create(dataPath, after);
         }
@@ -1484,13 +1481,15 @@ class WorkbenchView extends ItemView {
                 })).join("\n") + "\n";
 
             if (f instanceof TFile) {
-                const old = await this.app.vault.read(f);
-                const marker = "### 关联笔记";
-                const at = old.indexOf(marker);
-                const next = at >= 0
-                    ? old.slice(0, at) + block.trimStart() + "\n" + old.slice(at)
-                    : old.replace(/\s*$/, "") + "\n" + block;
-                await this.app.vault.modify(f, next);
+                // Atomic read-modify-write, so the user editing today's note in
+                // another pane is not overwritten.
+                await this.app.vault.process(f, (old) => {
+                    const marker = "### 关联笔记";
+                    const at = old.indexOf(marker);
+                    return at >= 0
+                        ? old.slice(0, at) + block.trimStart() + "\n" + old.slice(at)
+                        : old.replace(/\s*$/, "") + "\n" + block;
+                });
             } else {
                 await this.ensureFolder(dir);
                 const head = `---\ndate: ${todayStr()}\ntags:\n  - daily/总结\n---\n\n# 今日总结 — ${todayStr()}\n\n`;
@@ -1538,7 +1537,11 @@ class WorkbenchView extends ItemView {
         const useShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(dshPath);
         const spawnCmd = useShell ? `"${dshPath}"` : dshPath;
 
-        // 安全闸：路径含 shell 元字符直接拒绝，避免命令注入
+        // Reject shell metacharacters before they reach the shell. On Windows,
+        // spawning a .cmd/.bat requires shell: true (Node cannot execute them
+        // otherwise), which means the path would be interpreted by cmd.exe.
+        // isSafeDshPath() therefore blocks & | < > ^ " ` % ! ; and newlines,
+        // so a user-configured path cannot inject an extra command.
         if (!isSafeDshPath(dshPath)) {
             spinEl.setText("✗ dsh 路径不合法");
             this.appendProgress("err", "路径里不能有 & | < > ^ \" ` % ! ; 等字符，请在设置里改正。");
@@ -1668,7 +1671,8 @@ class WorkbenchSettingTab extends PluginSettingTab {
         const { containerEl } = this;
         containerEl.empty();
 
-        containerEl.createEl("h2", { text: "考公工作台设置" });
+        // No top-level heading: everything here is already under Settings →
+        // 考公工作台, so a plugin-name heading would just repeat itself.
 
         new Setting(containerEl)
             .setName("dsh 路径")
